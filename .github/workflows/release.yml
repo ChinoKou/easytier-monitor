@@ -1,0 +1,115 @@
+name: Release
+
+run-name: ${{ inputs.release_tag != '' && format('Release ({0})', inputs.release_tag) || 'Release (dry-run)' }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "已推送的 Git 标签（如 v1.0.0）；留空则执行 dry-run 仅产出构建包"
+        type: string
+        required: false
+        default: ""
+      targets:
+        description: "构建目标（默认 all，可选逗号分隔如 linux/amd64,windows/amd64）"
+        type: string
+        required: false
+        default: "all"
+
+permissions:
+  contents: read
+
+jobs:
+  prepare:
+    name: Resolve Target
+    runs-on: ubuntu-latest
+    outputs:
+      commit_sha: ${{ steps.resolve.outputs.commit_sha }}
+      version: ${{ steps.resolve.outputs.version }}
+      should_publish: ${{ steps.resolve.outputs.should_publish }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - id: resolve
+        env:
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        run: |
+          commit_sha="$GITHUB_SHA"
+          version="dev"
+          should_publish="false"
+
+          if [[ -n "$RELEASE_TAG" ]]; then
+            tag_object="$(git show-ref --verify --hash "refs/tags/$RELEASE_TAG")"
+            commit_sha="$(git rev-parse --verify "${tag_object}^{commit}")"
+            version="$RELEASE_TAG"
+            should_publish="true"
+          fi
+
+          {
+            echo "commit_sha=$commit_sha"
+            echo "version=$version"
+            echo "should_publish=$should_publish"
+          } >> "$GITHUB_OUTPUT"
+
+  release:
+    name: Test & Package (${{ needs.prepare.outputs.version }})
+    needs: prepare
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.prepare.outputs.version }}
+      TARGETS: ${{ inputs.targets }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.prepare.outputs.commit_sha }}
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+
+      - name: Cache EasyTier Core archives
+        uses: actions/cache@v6
+        with:
+          path: .cache/release
+          key: easytier-core-${{ hashFiles('cmd/release/manifest.go') }}
+
+      - name: Run vet & tests
+        run: |
+          go vet ./...
+          go test -race -count=1 ./...
+
+      - name: Build portable release bundles
+        run: |
+          go run ./cmd/release \
+            --version "$VERSION" \
+            --targets "$TARGETS" \
+            --out dist \
+            --cache .cache/release \
+            --skip-tests
+
+      - name: Upload workflow artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: easytier-monitor-${{ env.VERSION }}
+          path: |
+            dist/easytier-monitor_*.tar.gz
+            dist/easytier-monitor_*.zip
+            dist/checksums.txt
+          if-no-files-found: error
+
+      - name: Create draft GitHub Release
+        if: needs.prepare.outputs.should_publish == 'true'
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: ${{ env.VERSION }}
+          name: EasyTier Monitor ${{ env.VERSION }}
+          draft: true
+          generate_release_notes: true
+          files: |
+            dist/easytier-monitor_*.tar.gz
+            dist/easytier-monitor_*.zip
+            dist/checksums.txt

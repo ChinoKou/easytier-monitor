@@ -1,0 +1,42 @@
+// Wire-compatible projection of EasyTier v2.7.1 common, api.instance and peer_rpc.
+// Only fields read by the local monitor are included.
+syntax = "proto3";
+package monitor;
+option go_package = "github.com/ChinoKou/easytier-monitor/internal/easytier";
+
+message DescriptorInfo { string proto_name=2; string service_name=3; uint32 method_index=4; }
+message Compression { int32 algo=1; int32 accepted_algo=2; }
+message Packet {
+  int64 transaction_id=3;
+  DescriptorInfo method=4;
+  bytes body=5;
+  bool is_request=6;
+  uint32 total_pieces=7;
+  uint32 piece_idx=8;
+  Compression compression=10;
+}
+message Request { bytes request=2; int32 timeout_ms=3; }
+message Response { bytes response=1; optional bytes error=2; }
+message Selector { string name=1; }
+message Identifier { Selector selector=2; }
+message Query { Identifier instance=1; }
+message ConnectionStats { uint64 latency_us=5; }
+message Tunnel { string tunnel_type=1; }
+message Connection {
+  string conn_id=1;
+  Tunnel tunnel=5;
+  ConnectionStats stats=6;
+  float loss_rate=7;
+  bool is_client=8;
+  bool is_closed=10;
+}
+message Peer { uint32 peer_id=1; repeated Connection conns=2; }
+message Peers { repeated Peer peer_infos=1; }
+message Route { uint32 peer_id=1; string version=9; }
+message Routes { repeated Route routes=1; }
+message Network { string network_name=1; repeated uint32 peer_ids=2; }
+message Networks { repeated Network foreign_networks=1; }
+message Global { map<uint32,Networks> foreign_networks=1; }
+message Counts { uint32 network_count=2; uint32 peer_count=3; }
+message Summary { map<uint32,Counts> info_map=1; }
+message Summaries { Summary summary=1; }
