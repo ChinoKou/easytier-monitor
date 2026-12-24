@@ -6,7 +6,7 @@ import (
 )
 
 const (
-	coreVersion = "v2.7.1"
+	coreVersion = "v2.7.2"
 	coreRepo    = "https://github.com/EasyTier/EasyTier"
 	coreSrcURL  = coreRepo + "/archive/refs/tags/" + coreVersion + ".tar.gz"
 
@@ -30,19 +30,19 @@ var allTargets = []Target{
 		OS:       "linux",
 		Arch:     "amd64",
 		Platform: "linux-x86_64",
-		CoreHash: "8dc4f8576c7a4978c1f000630014b75ec88d172f6cb10935e72092ddd5ec7a9a",
+		CoreHash: "5778924eea15fc83f5019cbc26f578bb7d20e9e597c9306244d3561304b1329f",
 	},
 	{
 		OS:       "linux",
 		Arch:     "arm64",
 		Platform: "linux-aarch64",
-		CoreHash: "7f4d78aefe7437d7f213089ac7184988665e9c4d1ff163b8ad08637c1c88bb0a",
+		CoreHash: "61e122eb92a778f8128629ebf4e606ba9f16adf1ca734e0b8a120cef0cd22234",
 	},
 	{
 		OS:       "windows",
 		Arch:     "amd64",
 		Platform: "windows-x86_64",
-		CoreHash: "6279ce18906f345345780b2f0c507125fcae861a54c45cc62efe58d5312de46b",
+		CoreHash: "db80fa6721df18cd2a11df9a9ee5061fc39d6ce2ffca005f213eb2b5d9c8bc95",
 	},
 }
 

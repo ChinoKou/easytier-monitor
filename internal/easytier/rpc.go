@@ -16,7 +16,7 @@ import (
 	"github.com/ChinoKou/easytier-monitor/internal/model"
 )
 
-// PeerManageRpc method indexes are one-based, matching EasyTier v2.7.1 api_instance.proto.
+// PeerManageRpc method indexes are one-based, matching EasyTier v2.7.2 api_instance.proto.
 const (
 	methodListPeer          = 1
 	methodListRoute         = 3

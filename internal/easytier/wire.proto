@@ -1,4 +1,4 @@
-// Wire-compatible projection of EasyTier v2.7.1 common, api.instance and peer_rpc.
+// Wire-compatible projection of EasyTier v2.7.2 common, api.instance and peer_rpc.
 // Only fields read by the local monitor are included.
 syntax = "proto3";
 package monitor;
